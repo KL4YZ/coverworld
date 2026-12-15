@@ -166,422 +166,746 @@ audio { width: 100%; margin-top: 12px; }
   <h3>🎮 COVER WORLD ARCADE</h3>
   
 <section class="panel" id="gaming" style="margin-top:15px">
-  <h3>🏂 COVER WORLD SNOW RIDER</h3>
-  <p>Dodge obstacles, jump, and survive the mountain!</p>
+
+<section class="panel" id="gaming" style="margin-top:15px">
+  <h3>🏂 COVER WORLD SNOW RIDER 3D</h3>
+  <p>Experience the mountain from the rider's eyes. How long can you survive?</p>
 
   <style>
-    #snow-game {
+    #cw-snow-rider {
+      width:100%;
+      color:#fff;
+      background:linear-gradient(180deg,#10243b,#182c43);
+      border:1px solid #54728b;
+      border-radius:15px;
+      padding:12px;
+      overflow:hidden;
+    }
+    #cw-snow-rider .cw-hud {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:7px;
+      margin-bottom:9px;
+    }
+    #cw-snow-rider .cw-stat {
+      background:#233c55;
+      border:1px solid #47647e;
+      border-radius:9px;
+      padding:9px 5px;
+      text-align:center;
+      font-weight:bold;
+      font-size:13px;
+    }
+    #cw-snow-rider .cw-stat span {
+      display:block;
+      color:#8ee7ff;
+      font-size:20px;
+      margin-top:3px;
+    }
+    #cw-snow-rider canvas {
       display:block;
       width:100%;
-      max-width:900px;
-      margin:12px auto;
-      border:2px solid #e879a8;
-      border-radius:12px;
-      background:#dff4ff;
+      height:auto;
+      border-radius:11px;
+      background:#a9dff5;
+      border:2px solid #6f9cb9;
       touch-action:none;
     }
-    .snow-hud {
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      flex-wrap:wrap;
-      color:#e879a8;
+    #cw-snow-rider .cw-status {
+      text-align:center;
+      color:#b9eaff;
       font-weight:bold;
+      min-height:24px;
+      padding:8px 0;
     }
-    .snow-controls {
+    #cw-snow-rider .cw-buttons {
       display:flex;
       justify-content:center;
       flex-wrap:wrap;
-      gap:10px;
-      margin:12px 0;
+      gap:9px;
+      margin:9px 0;
     }
-    .snow-controls button {
-      min-width:65px;
-      font-size:16px;
+    #cw-snow-rider button {
+      border:1px solid #8edfff;
+      background:#245477;
+      color:white;
+      border-radius:10px;
+      padding:12px 17px;
+      font-weight:bold;
+      cursor:pointer;
       touch-action:none;
+    }
+    #cw-snow-rider button:active {
+      background:#e879a8;
+      transform:scale(.96);
+    }
+    #cw-snow-rider .cw-main {
+      background:#e879a8;
+      color:#171219;
+      border:0;
+    }
+    #cw-snow-rider .cw-help {
+      color:#aec9df;
+      text-align:center;
+      font-size:12px;
+      line-height:1.6;
     }
   </style>
 
-  <div class="snow-hud">
-    <span id="snow-score">Score: 0</span>
-    <span id="snow-best">Best: 0</span>
+  <div id="cw-snow-rider">
+    <div class="cw-hud">
+      <div class="cw-stat">SCORE<span id="cw-score">0</span></div>
+      <div class="cw-stat">BEST<span id="cw-best">0</span></div>
+      <div class="cw-stat">SPEED<span id="cw-speed">0</span></div>
+    </div>
+
+    <canvas id="cw-canvas" width="960" height="540"
+      aria-label="First person snowy downhill sledding game"></canvas>
+
+    <div class="cw-status" id="cw-status">
+      Ready to ride? Hit START!
+    </div>
+
+    <div class="cw-buttons">
+      <button type="button" id="cw-start" class="cw-main">🏂 START RIDE</button>
+      <button type="button" id="cw-pause">Ⅱ PAUSE</button>
+    </div>
+
+    <div class="cw-buttons">
+      <button type="button" id="cw-left">⬅ LEFT</button>
+      <button type="button" id="cw-jump">⬆ JUMP</button>
+      <button type="button" id="cw-right">RIGHT ➡</button>
+    </div>
+
+    <p class="cw-help">
+      COMPUTER: A / D or arrow keys to steer. SPACE to jump.<br>
+      PHONE: Hold the left and right buttons to steer. Tap JUMP to leap.
+    </p>
   </div>
-
-  <canvas id="snow-game" width="900" height="520"
-    aria-label="Snow Rider downhill game"></canvas>
-
-  <p id="snow-status" style="text-align:center;color:#e879a8;font-weight:bold">
-    Dodge obstacles and collect points!
-  </p>
-
-  <div class="snow-controls">
-    <button type="button" id="snow-left">⬅️ LEFT</button>
-    <button type="button" id="snow-jump">⬆️ JUMP</button>
-    <button type="button" id="snow-right">RIGHT ➡️</button>
-  </div>
-
-  <div class="snow-controls">
-    <button type="button" id="snow-restart">🔄 NEW GAME</button>
-  </div>
-
-  <p style="color:#aaa;text-align:center;font-size:13px">
-    Keyboard: Arrow keys or A/D to steer. Space to jump.
-  </p>
 
   <script>
   (() => {
-    const canvas = document.getElementById("snow-game");
-    if (!canvas || canvas.dataset.ready) return;
-    canvas.dataset.ready = "yes";
+    const root = document.getElementById("cw-snow-rider");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "yes";
 
+    const canvas = root.querySelector("#cw-canvas");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width, H = canvas.height;
-    const horizon = 105;
+    const W = 960, H = 540;
 
-    const scoreText = document.getElementById("snow-score");
-    const bestText = document.getElementById("snow-best");
-    const status = document.getElementById("snow-status");
+    const scoreEl = root.querySelector("#cw-score");
+    const bestEl = root.querySelector("#cw-best");
+    const speedEl = root.querySelector("#cw-speed");
+    const statusEl = root.querySelector("#cw-status");
+    const startBtn = root.querySelector("#cw-start");
+    const pauseBtn = root.querySelector("#cw-pause");
 
-    let playerX = 0;
-    let obstacles = [];
     let score = 0;
     let best = 0;
-    let spawnTimer = 0.7;
-    let jumpTimer = 0;
+    let gifts = 0;
     let distance = 0;
+    let playerX = 0;
+    let jumpLeft = 0;
+    let spawnTimer = 0;
+    let running = false;
+    let paused = false;
     let gameOver = false;
     let lastTime = 0;
+    let clock = 0;
+    let shake = 0;
+    let obstacles = [];
 
-    const JUMP_DURATION = 0.72;
-    const keys = { left:false, right:false };
+    const keys = {left:false,right:false};
+    const jumpDuration = 0.85;
+    const storageKey = "cover-world-snow-rider-best";
 
     try {
-      best = Number(localStorage.getItem("coverWorldSnowBest")) || 0;
+      best = Number(localStorage.getItem(storageKey)) || 0;
     } catch(e) {}
-    bestText.textContent = "Best: " + best;
 
-    function restart() {
-      playerX = 0;
-      obstacles = [];
+    bestEl.textContent = best;
+
+    const particles = Array.from({length:100}, () => ({
+      x:Math.random()*W,
+      y:Math.random()*H,
+      size:Math.random()*3+1,
+      speed:Math.random()*65+25,
+      drift:Math.random()*25-12
+    }));
+
+    function center(z) {
+      return W/2 + Math.sin(distance*.024+(1-z)*2.1)*(12+z*72);
+    }
+
+    function halfWidth(z) {
+      return 42+Math.pow(z,1.25)*535;
+    }
+
+    function projectY(z) {
+      return 94+Math.pow(z,1.6)*430;
+    }
+
+    function reset() {
       score = 0;
-      spawnTimer = 0.7;
-      jumpTimer = 0;
+      gifts = 0;
       distance = 0;
+      playerX = 0;
+      jumpLeft = 0;
+      spawnTimer = .9;
+      obstacles = [];
+      shake = 0;
       gameOver = false;
+      paused = false;
+      running = true;
+      pauseBtn.textContent = "Ⅱ PAUSE";
+      startBtn.textContent = "↻ RESTART";
+      statusEl.textContent = "Stay alert! The mountain is waiting.";
+      updateHUD();
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = Math.floor(score);
+      bestEl.textContent = best;
+      speedEl.textContent = Math.floor(35+Math.min(score/18,75))+" MPH";
+    }
+
+    function jump() {
+      if (running && !paused && jumpLeft<=0) {
+        jumpLeft = jumpDuration;
+        statusEl.textContent = "NICE JUMP! ❄️";
+      }
+    }
+
+    function finish() {
+      running = false;
+      gameOver = true;
       keys.left = false;
       keys.right = false;
-      scoreText.textContent = "Score: 0";
-      status.textContent = "Dodge obstacles and collect points!";
+      shake = 15;
+
+      const finalScore = Math.floor(score);
+
+      if(finalScore>best) {
+        best = finalScore;
+        try {
+          localStorage.setItem(storageKey,best);
+        } catch(e) {}
+      }
+
+      updateHUD();
+      statusEl.textContent =
+        "💥 WIPEOUT! Final score: "+finalScore+" · Presents: "+gifts;
     }
 
-    function roadHalf(z) {
-      return 55 + z * 350;
-    }
+    function spawn() {
+      const lanes = [-.72,0,.72];
+      const roll = Math.random();
+      let type = "tree";
 
-    function roadY(z) {
-      return horizon + z * (H - horizon - 5);
-    }
-
-    function spawnObstacle() {
-      const lanes = [-0.68, 0, 0.68];
-      const types = ["tree", "rock", "snowman", "gift"];
+      if(roll<.20) type = "gift";
+      else if(roll<.45) type = "rock";
+      else if(roll<.65) type = "snowman";
+      else if(roll<.82) type = "log";
+      else type = "tree";
 
       obstacles.push({
-        x: lanes[Math.floor(Math.random() * lanes.length)],
-        z: 0,
-        type: types[Math.floor(Math.random() * types.length)]
+        x:lanes[Math.floor(Math.random()*lanes.length)],
+        z:0,
+        type:type
       });
     }
 
-    function drawTree(x, y, size) {
+    function polygon(points,fill,stroke) {
+      ctx.beginPath();
+      ctx.moveTo(points[0][0],points[0][1]);
+      for(let i=1;i<points.length;i++) {
+        ctx.lineTo(points[i][0],points[i][1]);
+      }
+      ctx.closePath();
+      ctx.fillStyle=fill;
+      ctx.fill();
+      if(stroke) {
+        ctx.strokeStyle=stroke;
+        ctx.stroke();
+      }
+    }
+
+    function drawPine(x,y,s) {
       ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(size, size);
-      ctx.fillStyle = "#765239";
-      ctx.fillRect(-7, -28, 14, 32);
+      ctx.translate(x,y);
+      ctx.scale(s,s);
 
-      ctx.fillStyle = "#155b3b";
-      ctx.beginPath();
-      ctx.moveTo(0, -105);
-      ctx.lineTo(-42, -35);
-      ctx.lineTo(42, -35);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillStyle="#714b39";
+      ctx.fillRect(-7,-32,14,36);
 
-      ctx.fillStyle = "#267d53";
-      ctx.beginPath();
-      ctx.moveTo(0, -75);
-      ctx.lineTo(-34, -12);
-      ctx.lineTo(34, -12);
-      ctx.closePath();
-      ctx.fill();
+      polygon([[0,-112],[-43,-42],[43,-42]],"#164c3c");
+      polygon([[0,-83],[-37,-22],[37,-22]],"#236b4c");
+      polygon([[0,-55],[-30,-6],[30,-6]],"#37845b");
+
       ctx.restore();
     }
 
-    function drawBackground() {
-      const sky = ctx.createLinearGradient(0,0,0,H);
-      sky.addColorStop(0,"#83c6ed");
-      sky.addColorStop(1,"#f5fcff");
-      ctx.fillStyle = sky;
+    function drawSky() {
+      const sky=ctx.createLinearGradient(0,0,0,H);
+      sky.addColorStop(0,"#70b8e5");
+      sky.addColorStop(.55,"#c9eafa");
+      sky.addColorStop(1,"#effaff");
+      ctx.fillStyle=sky;
       ctx.fillRect(0,0,W,H);
 
-      // Distant snowy mountains
-      ctx.fillStyle = "#e7f5ff";
+      // Sun
+      ctx.fillStyle="rgba(255,255,255,.7)";
       ctx.beginPath();
-      ctx.moveTo(0,240);
-      ctx.lineTo(130,75);
-      ctx.lineTo(245,220);
-      ctx.lineTo(390,55);
-      ctx.lineTo(560,230);
-      ctx.lineTo(710,90);
-      ctx.lineTo(900,245);
-      ctx.lineTo(900,H);
-      ctx.lineTo(0,H);
+      ctx.arc(775,90,38,0,Math.PI*2);
       ctx.fill();
 
-      // Snow slope
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(410,horizon);
-      ctx.lineTo(490,horizon);
-      ctx.lineTo(900,H);
-      ctx.lineTo(0,H);
-      ctx.closePath();
-      ctx.fill();
+      // Distant mountain range
+      polygon([
+        [0,255],[105,120],[180,210],[325,75],[455,220],
+        [600,95],[740,225],[840,125],[960,250],[960,H],[0,H]
+      ],"#e9f6ff");
 
-      // Slope edges
-      ctx.strokeStyle = "#a5d9f3";
-      ctx.lineWidth = 9;
-      ctx.beginPath();
-      ctx.moveTo(410,horizon);
-      ctx.lineTo(0,H);
-      ctx.moveTo(490,horizon);
-      ctx.lineTo(900,H);
-      ctx.stroke();
+      polygon([
+        [0,285],[165,190],[255,270],[435,160],[580,275],
+        [755,175],[960,290],[960,H],[0,H]
+      ],"#d5eafa");
 
-      // Track marks
-      ctx.strokeStyle = "#d6edf9";
-      ctx.lineWidth = 3;
-      for(let i=0;i<8;i++){
-        const z = ((i/8) + distance*0.09) % 1;
-        const y = roadY(z);
-        const half = roadHalf(z)*0.75;
-        ctx.beginPath();
-        ctx.moveTo(W/2-half,y);
-        ctx.lineTo(W/2+half,y);
-        ctx.stroke();
-      }
+      // Snowy ground
+      ctx.fillStyle="#f8fdff";
+      ctx.fillRect(0,285,W,H-285);
+    }
 
-      // Trees beside the slope
-      for(let i=0;i<7;i++){
-        const y = 165+i*52;
-        const size = 0.38+i*0.09;
-        drawTree(55+i*7,y,size);
-        drawTree(845-i*7,y,size);
+    function drawTrees() {
+      for(let i=0;i<12;i++) {
+        const z=((i/12)+(distance*.035)%1)%1;
+        const y=projectY(z);
+        const size=.16+z*.84;
+        const side=halfWidth(z)*1.22+35;
+        drawPine(center(z)-side,y,size);
+        drawPine(center(z)+side,y,size);
       }
     }
 
-    function drawObstacle(o) {
-      const scale = 0.35 + o.z*1.45;
-      const x = W/2 + o.x*roadHalf(o.z);
-      const y = roadY(o.z);
+    function drawTrack() {
+      // Wide, winding ice trail
+      for(let i=0;i<18;i++) {
+        const a=i/18;
+        const b=(i+1)/18;
+        const ca=center(a), cb=center(b);
+        const wa=halfWidth(a), wb=halfWidth(b);
+        const ya=projectY(a), yb=projectY(b);
 
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.scale(scale,scale);
+        polygon([
+          [ca-wa,ya],[ca+wa,ya],[cb+wb,yb],[cb-wb,yb]
+        ],i%2===0?"#f1faff":"#e8f6ff");
+      }
 
-      if(o.type === "tree") {
-        drawTree(0,0,1);
-      } else if(o.type === "rock") {
-        ctx.fillStyle="#8796a1";
+      // Blue trail borders
+      ctx.lineWidth=8;
+      ctx.strokeStyle="#9bcce5";
+      ctx.beginPath();
+      for(let i=0;i<=30;i++) {
+        const z=i/30;
+        const x=center(z)-halfWidth(z)*.92;
+        const y=projectY(z);
+        if(i===0)ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+
+      ctx.beginPath();
+      for(let i=0;i<=30;i++) {
+        const z=i/30;
+        const x=center(z)+halfWidth(z)*.92;
+        const y=projectY(z);
+        if(i===0)ctx.moveTo(x,y);
+        else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+
+      // Sled tracks rushing underneath the camera
+      for(const offset of [-.27,.27]) {
         ctx.beginPath();
-        ctx.ellipse(0,-10,35,20,0,0,Math.PI*2);
-        ctx.fill();
-        ctx.fillStyle="#d8e5eb";
-        ctx.beginPath();
-        ctx.ellipse(-10,-20,15,7,-0.2,0,Math.PI*2);
-        ctx.fill();
-      } else if(o.type === "snowman") {
-        ctx.fillStyle="#ffffff";
-        ctx.beginPath();
-        ctx.arc(0,-16,23,0,Math.PI*2);
-        ctx.arc(0,-48,16,0,Math.PI*2);
-        ctx.fill();
-        ctx.fillStyle="#252525";
-        ctx.beginPath();
-        ctx.arc(-6,-52,2,0,Math.PI*2);
-        ctx.arc(6,-52,2,0,Math.PI*2);
-        ctx.fill();
-        ctx.fillStyle="#f28b35";
-        ctx.beginPath();
-        ctx.moveTo(0,-46);
-        ctx.lineTo(16,-42);
-        ctx.lineTo(0,-39);
-        ctx.fill();
-      } else {
-        ctx.fillStyle="#e879a8";
-        ctx.fillRect(-22,-39,44,38);
-        ctx.strokeStyle="#fff";
-        ctx.lineWidth=7;
-        ctx.beginPath();
-        ctx.moveTo(0,-39);
-        ctx.lineTo(0,-1);
-        ctx.moveTo(-22,-22);
-        ctx.lineTo(22,-22);
+        for(let i=0;i<=35;i++) {
+          const z=i/35;
+          const x=center(z)+offset*halfWidth(z);
+          const y=projectY(z);
+          if(i===0)ctx.moveTo(x,y);
+          else ctx.lineTo(x,y);
+        }
+        ctx.strokeStyle="rgba(145,190,214,.65)";
+        ctx.lineWidth=5;
         ctx.stroke();
       }
+
+      // Little snow grooves
+      for(let i=0;i<13;i++) {
+        const z=((i/13)+distance*.09)%1;
+        const y=projectY(z);
+        const x=center(z);
+        const width=halfWidth(z)*.8;
+        ctx.fillStyle="rgba(255,255,255,.55)";
+        ctx.fillRect(x-width,y,Math.max(2,width*2),2+z*4);
+      }
+    }
+
+    function drawRock(x,y,s) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(s,s);
+
+      ctx.fillStyle="#708898";
+      ctx.beginPath();
+      ctx.moveTo(-40,-5);
+      ctx.lineTo(-27,-35);
+      ctx.lineTo(0,-48);
+      ctx.lineTo(33,-27);
+      ctx.lineTo(42,0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle="#f0f8fc";
+      ctx.beginPath();
+      ctx.moveTo(-27,-35);
+      ctx.lineTo(0,-48);
+      ctx.lineTo(16,-32);
+      ctx.lineTo(-8,-27);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSnowman(x,y,s) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(s,s);
+
+      ctx.fillStyle="#fff";
+      ctx.beginPath();
+      ctx.arc(0,-23,27,0,Math.PI*2);
+      ctx.arc(0,-61,19,0,Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle="#182d3c";
+      ctx.beginPath();
+      ctx.arc(-7,-65,3,0,Math.PI*2);
+      ctx.arc(7,-65,3,0,Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle="#ed813e";
+      polygon([[0,-57],[22,-52],[0,-49]],"#ed813e");
+
+      ctx.fillStyle="#293d4b";
+      ctx.fillRect(-20,-84,40,7);
+      ctx.fillRect(-13,-103,26,20);
 
       ctx.restore();
     }
 
-    function drawPlayer() {
-      const x = W/2 + playerX*330;
-      const lift = jumpTimer > 0
-        ? Math.sin((JUMP_DURATION-jumpTimer)/JUMP_DURATION*Math.PI)*65 : 0;
-      const y = 438-lift;
-
-      // Sled shadow
-      ctx.fillStyle="rgba(45,70,90,0.2)";
-      ctx.beginPath();
-      ctx.ellipse(x,452,45,12,0,0,Math.PI*2);
-      ctx.fill();
-
+    function drawGift(x,y,s) {
       ctx.save();
       ctx.translate(x,y);
+      ctx.scale(s,s);
 
-      // Red sled
-      ctx.fillStyle="#d83250";
+      ctx.fillStyle="#e879a8";
+      ctx.fillRect(-24,-45,48,45);
+      ctx.fillStyle="#fff";
+      ctx.fillRect(-5,-45,10,45);
+      ctx.fillRect(-24,-29,48,8);
+
+      ctx.strokeStyle="#fff";
+      ctx.lineWidth=5;
       ctx.beginPath();
-      ctx.moveTo(-36,5);
-      ctx.lineTo(34,5);
-      ctx.lineTo(47,15);
-      ctx.lineTo(-44,15);
-      ctx.closePath();
+      ctx.ellipse(-8,-51,9,7,-.5,0,Math.PI*2);
+      ctx.ellipse(8,-51,9,7,.5,0,Math.PI*2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawLog(x,y,s) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(s,s);
+      ctx.rotate(-.12);
+
+      ctx.fillStyle="#835338";
+      ctx.fillRect(-50,-25,100,27);
+      ctx.fillStyle="#d8b38b";
+      ctx.beginPath();
+      ctx.arc(-49,-12,13,0,Math.PI*2);
       ctx.fill();
 
-      // Rider
-      ctx.fillStyle="#263d70";
+      ctx.restore();
+    }
+
+    function drawObject(o) {
+      const s=.23+o.z*1.35;
+      const x=center(o.z)+o.x*halfWidth(o.z)*.72;
+      const y=projectY(o.z);
+
+      if(o.type==="tree") drawPine(x,y,s);
+      if(o.type==="rock") drawRock(x,y,s);
+      if(o.type==="snowman") drawSnowman(x,y,s);
+      if(o.type==="gift") drawGift(x,y,s);
+      if(o.type==="log") drawLog(x,y,s);
+    }
+
+    function drawFirstPerson() {
+      // Lower sled nose and runners
+      const x=center(.98)+playerX*halfWidth(.98)*.72;
+      const lift=jumpLeft>0
+        ? Math.sin((1-jumpLeft/jumpDuration)*Math.PI)*85 : 0;
+
+      ctx.save();
+      ctx.translate(x,0);
+
+      // Sled runner shadows
+      ctx.fillStyle="rgba(27,48,68,.18)";
       ctx.beginPath();
-      ctx.ellipse(0,-17,19,25,0,0,Math.PI*2);
+      ctx.ellipse(0,510-lift,110,19,0,0,Math.PI*2);
       ctx.fill();
 
-      ctx.fillStyle="#f0c6a1";
+      // Left runner
+      polygon([
+        [-100,540],[-57,475-lift],[-40,470-lift],
+        [-68,540]
+      ],"#192e47","#101f32");
+
+      // Right runner
+      polygon([
+        [100,540],[57,475-lift],[40,470-lift],
+        [68,540]
+      ],"#192e47","#101f32");
+
+      // Red sled nose in the middle
+      polygon([
+        [-55,540],[-28,480-lift],[0,462-lift],
+        [28,480-lift],[55,540]
+      ],"#c82f55","#7c193a");
+
+      polygon([
+        [-27,480-lift],[0,462-lift],[27,480-lift],
+        [0,486-lift]
+      ],"#f18aab");
+
+      // Gloves at the bottom corners
+      ctx.fillStyle="#263c65";
       ctx.beginPath();
-      ctx.arc(0,-43,13,0,Math.PI*2);
+      ctx.ellipse(-135,520,35,24,-.3,0,Math.PI*2);
+      ctx.ellipse(135,520,35,24,.3,0,Math.PI*2);
       ctx.fill();
 
       ctx.fillStyle="#e879a8";
       ctx.beginPath();
-      ctx.arc(0,-48,14,Math.PI,Math.PI*2);
+      ctx.arc(-136,510,13,0,Math.PI*2);
+      ctx.arc(136,510,13,0,Math.PI*2);
       ctx.fill();
 
       ctx.restore();
     }
 
-    function draw() {
-      drawBackground();
+    function drawSnow() {
+      ctx.fillStyle="rgba(255,255,255,.75)";
+      for(const p of particles) {
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fill();
+      }
+    }
 
-      // Obstacles, farthest first
-      obstacles.slice().sort((a,b)=>a.z-b.z)
-        .forEach(drawObstacle);
+    function drawOverlay() {
+      if(running && !paused) return;
 
-      drawPlayer();
+      ctx.fillStyle="rgba(9,25,43,.62)";
+      ctx.fillRect(0,0,W,H);
+      ctx.textAlign="center";
+
+      ctx.fillStyle="#fff";
+      ctx.font="bold 48px Arial";
+      let title="COVER WORLD";
+      let subtitle="FIRST-PERSON SNOW RIDER";
 
       if(gameOver) {
-        ctx.fillStyle="rgba(10,20,40,0.68)";
-        ctx.fillRect(0,0,W,H);
-        ctx.textAlign="center";
-        ctx.fillStyle="#fff";
-        ctx.font="bold 48px Arial";
-        ctx.fillText("CRASH!",W/2,H/2-15);
-        ctx.font="24px Arial";
-        ctx.fillText("Press NEW GAME to try again",W/2,H/2+32);
-      }
-    }
-
-    function update(dt) {
-      if(gameOver) return;
-
-      const speed = Math.min(0.72,0.42+score/2500);
-
-      if(keys.left) playerX -= 1.8*dt;
-      if(keys.right) playerX += 1.8*dt;
-      playerX = Math.max(-0.85,Math.min(0.85,playerX));
-
-      if(jumpTimer>0) jumpTimer=Math.max(0,jumpTimer-dt);
-
-      distance += dt;
-      score += dt*10;
-      scoreText.textContent="Score: "+Math.floor(score);
-
-      spawnTimer -= dt;
-      if(spawnTimer<=0) {
-        spawnObstacle();
-        spawnTimer=1.0;
+        title="WIPEOUT!";
+        subtitle="SCORE: "+Math.floor(score)+"  •  GIFTS: "+gifts;
+      } else if(paused) {
+        title="PAUSED";
+        subtitle="Take a breath. The mountain isn't going anywhere.";
+      } else {
+        title="SNOW RIDER 3D";
+        subtitle="YOUR MOUNTAIN ADVENTURE STARTS HERE";
       }
 
-      obstacles.forEach(o => {
-        o.z += speed*dt;
-      });
+      ctx.fillText(title,W/2,H/2-18);
+      ctx.fillStyle="#aeeaff";
+      ctx.font="bold 21px Arial";
+      ctx.fillText(subtitle,W/2,H/2+24);
 
-      for(const o of obstacles) {
-        if(o.z>=0.88 && o.z<=1.03 &&
-           Math.abs(playerX-o.x)<0.23 && jumpTimer<=0) {
-          gameOver=true;
-          status.textContent="💥 You crashed! Score: "+Math.floor(score);
-          if(score>best) {
-            best=Math.floor(score);
-            bestText.textContent="Best: "+best;
-            try {
-              localStorage.setItem("coverWorldSnowBest",best);
-            } catch(e) {}
-          }
-          break;
-        }
-      }
-
-      obstacles=obstacles.filter(o=>o.z<1.15);
-    }
-
-    function frame(time) {
-      const dt = lastTime ? Math.min((time-lastTime)/1000,0.05) : 0;
-      lastTime=time;
-      update(dt);
-      draw();
-      requestAnimationFrame(frame);
-    }
-
-    document.addEventListener("keydown", e => {
-      if(["ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
-      if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a") keys.left=true;
-      if(e.key==="ArrowRight"||e.key.toLowerCase()==="d") keys.right=true;
-      if(e.code==="Space"&&!gameOver) jumpTimer=JUMP_DURATION;
-    });
-
-    document.addEventListener("keyup", e => {
-      if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a") keys.left=false;
-      if(e.key==="ArrowRight"||e.key.toLowerCase()==="d") keys.right=false;
-    });
-
-    function bindHold(id,key) {
-      const button=document.getElementById(id);
-      const on=e=>{e.preventDefault();keys[key]=true;};
-      const off=()=>{keys[key]=false;};
-      button.addEventListener("pointerdown",on);
-      ["pointerup","pointerleave","pointercancel"].forEach(
-        event=>button.addEventListener(event,off)
+      ctx.fillStyle="#fff";
+      ctx.font="17px Arial";
+      ctx.fillText(
+        gameOver?"Press RESTART to ride again":
+        paused?"Press RESUME to continue":
+        "Press START RIDE to begin",
+        W/2,H/2+66
       );
     }
 
-    bindHold("snow-left","left");
-    bindHold("snow-right","right");
+    function draw() {
+      ctx.save();
 
-    document.getElementById("snow-jump").addEventListener("click",()=>{
-      if(!gameOver) jumpTimer=JUMP_DURATION;
+      if(shake>0) {
+        ctx.translate(
+          (Math.random()-.5)*shake,
+          (Math.random()-.5)*shake
+        );
+      }
+
+      drawSky();
+      drawTrees();
+      drawTrack();
+
+      // Far objects first
+      obstacles.slice().sort((a,b)=>a.z-b.z).forEach(drawObject);
+
+      drawFirstPerson();
+      drawSnow();
+      drawOverlay();
+
+      ctx.restore();
+    }
+
+    function update(dt) {
+      if(!running || paused) return;
+
+      clock+=dt;
+      distance+=dt*(.65+Math.min(score/1800,.8));
+      score+=dt*9*(1+Math.min(score/2500,.7));
+
+      if(keys.left) playerX-=1.65*dt;
+      if(keys.right) playerX+=1.65*dt;
+      playerX=Math.max(-.91,Math.min(.91,playerX));
+
+      if(jumpLeft>0) jumpLeft=Math.max(0,jumpLeft-dt);
+      if(shake>0) shake=Math.max(0,shake-40*dt);
+
+      const obstacleSpeed=.205+Math.min(score/18000,.12);
+      spawnTimer-=dt;
+
+      if(spawnTimer<=0) {
+        spawn();
+        spawnTimer=Math.max(.63,1.1-score/10000)+Math.random()*.22;
+      }
+
+      // Falling snow
+      for(const p of particles) {
+        p.y+=p.speed*dt;
+        p.x+=p.drift*dt;
+
+        if(p.y>H) {
+          p.y=-5;
+          p.x=Math.random()*W;
+        }
+        if(p.x<0)p.x=W;
+        if(p.x>W)p.x=0;
+      }
+
+      for(let i=obstacles.length-1;i>=0;i--) {
+        const o=obstacles[i];
+        o.z+=obstacleSpeed*dt;
+
+        if(o.z>=.91 && o.z<=1.06 &&
+           Math.abs(playerX-o.x)<.215) {
+          if(o.type==="gift") {
+            gifts++;
+            score+=150;
+            statusEl.textContent="🎁 PRESENT COLLECTED! +150";
+            obstacles.splice(i,1);
+            continue;
+          }
+
+          if(jumpLeft<=0) {
+            finish();
+            return;
+          }
+        }
+
+        if(o.z>1.09) obstacles.splice(i,1);
+      }
+
+      updateHUD();
+    }
+
+    function frame(time) {
+      const dt=lastTime
+        ? Math.min((time-lastTime)/1000,.045) : 0;
+      lastTime=time;
+
+      update(dt);
+      draw();
+
+      requestAnimationFrame(frame);
+    }
+
+    // Keyboard controls
+    document.addEventListener("keydown",e=>{
+      const k=e.key.toLowerCase();
+
+      if(!running || paused) return;
+
+      if(["arrowleft","arrowright"," "].includes(e.key)) {
+        e.preventDefault();
+      }
+
+      if(k==="arrowleft" || k==="a") keys.left=true;
+      if(k==="arrowright" || k==="d") keys.right=true;
+      if(e.code==="Space" && !e.repeat) jump();
     });
 
-    document.getElementById("snow-restart")
-      .addEventListener("click",restart);
+    document.addEventListener("keyup",e=>{
+      const k=e.key.toLowerCase();
+      if(k==="arrowleft" || k==="a") keys.left=false;
+      if(k==="arrowright" || k==="d") keys.right=false;
+    });
+
+    // Mobile hold-to-steer buttons
+    function holdButton(id,key) {
+      const button=root.querySelector("#"+id);
+
+      button.addEventListener("pointerdown",e=>{
+        e.preventDefault();
+        keys[key]=true;
+        if(button.setPointerCapture) {
+          button.setPointerCapture(e.pointerId);
+        }
+      });
+
+      const release=()=>{keys[key]=false;};
+
+      ["pointerup","pointercancel","lostpointercapture"]
+        .forEach(event=>button.addEventListener(event,release));
+    }
+
+    holdButton("cw-left","left");
+    holdButton("cw-right","right");
+
+    root.querySelector("#cw-jump").addEventListener("click",jump);
+
+    startBtn.addEventListener("click",()=>{
+      reset();
+    });
+
+    pauseBtn.addEventListener("click",()=>{
+      if(!running && !paused) return;
+
+      paused=!paused;
+      pauseBtn.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";
+
+      statusEl.textContent=paused
+        ?"Game paused."
+        :"Back on the mountain!";
+    });
 
     requestAnimationFrame(frame);
   })();
@@ -589,132 +913,7 @@ audio { width: 100%; margin-top: 12px; }
 </section>
 
 
-  </script>
-</section>
- style="margin-top:15px">
-  <h3>🎮 COVER WORLD ARCADE</h3>
-  <p>Play Tic-Tac-Toe! Challenge a friend.</p>
 
-  <style>
-    .ttt-board {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      max-width: 320px;
-      margin: 20px auto;
-    }
-
-    .ttt-cell {
-      aspect-ratio: 1;
-      width: 100%;
-      font-size: 42px;
-      background: #292b34;
-      color: white;
-      border: 2px solid #e879a8;
-      border-radius: 10px;
-      padding: 0;
-    }
-
-    .ttt-cell:disabled {
-      opacity: 1;
-      cursor: default;
-    }
-
-    .ttt-status {
-      text-align: center;
-      font-size: 19px;
-      font-weight: bold;
-      color: #e879a8;
-    }
-
-    .ttt-reset {
-      display: block;
-      margin: 15px auto;
-    }
-  </style>
-
-  <p class="ttt-status" id="ttt-status" aria-live="polite">
-    X's turn!
-  </p>
-
-  <div class="ttt-board" id="ttt-board">
-    <button class="ttt-cell" type="button" data-index="0" aria-label="Square 1"></button>
-    <button class="ttt-cell" type="button" data-index="1" aria-label="Square 2"></button>
-    <button class="ttt-cell" type="button" data-index="2" aria-label="Square 3"></button>
-    <button class="ttt-cell" type="button" data-index="3" aria-label="Square 4"></button>
-    <button class="ttt-cell" type="button" data-index="4" aria-label="Square 5"></button>
-    <button class="ttt-cell" type="button" data-index="5" aria-label="Square 6"></button>
-    <button class="ttt-cell" type="button" data-index="6" aria-label="Square 7"></button>
-    <button class="ttt-cell" type="button" data-index="7" aria-label="Square 8"></button>
-    <button class="ttt-cell" type="button" data-index="8" aria-label="Square 9"></button>
-  </div>
-
-  <button class="ttt-reset" type="button" id="ttt-reset">
-    🔄 New Game
-  </button>
-
-  <script>
-    (() => {
-      const cells = document.querySelectorAll("#ttt-board .ttt-cell");
-      const status = document.getElementById("ttt-status");
-      const reset = document.getElementById("ttt-reset");
-
-      let board = Array(9).fill("");
-      let current = "X";
-      let finished = false;
-
-      const wins = [
-        [0,1,2], [3,4,5], [6,7,8],
-        [0,3,6], [1,4,7], [2,5,8],
-        [0,4,8], [2,4,6]
-      ];
-
-      function checkWinner() {
-        return wins.some(combo =>
-          combo.every(index => board[index] === current)
-        );
-      }
-
-      function render() {
-        cells.forEach((cell, index) => {
-          cell.textContent = board[index];
-          cell.disabled = finished || board[index] !== "";
-        });
-      }
-
-      cells.forEach((cell, index) => {
-        cell.addEventListener("click", () => {
-          if (finished || board[index] !== "") return;
-
-          board[index] = current;
-
-          if (checkWinner()) {
-            status.textContent = "🎉 " + current + " WINS!";
-            finished = true;
-          } else if (board.every(square => square !== "")) {
-            status.textContent = "🤝 It's a DRAW!";
-            finished = true;
-          } else {
-            current = current === "X" ? "O" : "X";
-            status.textContent = current + "'s turn!";
-          }
-
-          render();
-        });
-      });
-
-      reset.addEventListener("click", () => {
-        board = Array(9).fill("");
-        current = "X";
-        finished = false;
-        status.textContent = "X's turn!";
-        render();
-      });
-
-      render();
-    })();
-  </script>
-</section>
 
     <h3>💬 COMMUNITY CHAT</h3>
     <div class="message">
