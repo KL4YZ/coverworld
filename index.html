@@ -99,6 +99,69 @@ audio { width: 100%; margin-top: 12px; }
   </section>
 
 
+<section class="panel" id="daily-verse" style="margin-top:15px">
+  <h3>📖 DAILY BIBLE VERSE</h3>
+
+  <p id="daily-verse-text"
+     style="font-size:20px; line-height:1.6">
+    Loading today's Bible verse...
+  </p>
+
+  <p id="daily-verse-reference"
+     style="color:#e879a8; font-weight:bold">
+  </p>
+
+  <p style="color:#aaa">
+    Take a moment to reflect on God's Word today. ❤️
+  </p>
+</section>
+
+<script>
+(() => {
+  const verses = [
+    {
+      text: "The LORD is my shepherd; I shall not want.",
+      reference: "Psalm 23:1 (KJV)"
+    },
+    {
+      text: "I can do all things through Christ which strengtheneth me.",
+      reference: "Philippians 4:13 (KJV)"
+    },
+    {
+      text: "Trust in the LORD with all thine heart; and lean not unto thine own understanding.",
+      reference: "Proverbs 3:5 (KJV)"
+    },
+    {
+      text: "This is the day which the LORD hath made; we will rejoice and be glad in it.",
+      reference: "Psalm 118:24 (KJV)"
+    },
+    {
+      text: "Casting all your care upon him; for he careth for you.",
+      reference: "1 Peter 5:7 (KJV)"
+    },
+    {
+      text: "Let all your things be done with charity.",
+      reference: "1 Corinthians 16:14 (KJV)"
+    },
+    {
+      text: "Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",
+      reference: "Joshua 1:9 (KJV)"
+    }
+  ];
+
+  const today = new Date();
+  const start = new Date(today.getFullYear(), 0, 1);
+  const day = Math.floor((today - start) / 86400000);
+  const verse = verses[day % verses.length];
+
+  document.getElementById("daily-verse-text").textContent =
+    '"' + verse.text + '"';
+
+  document.getElementById("daily-verse-reference").textContent =
+    verse.reference;
+})();
+</script>
+
 <section class="panel" id="gaming" style="margin-top:15px">
   <h3>🎮 COVER WORLD ARCADE</h3>
 
