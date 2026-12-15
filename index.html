@@ -247,7 +247,146 @@ audio { width: 100%; margin-top: 12px; }
     </audio>
   </section>
 
-  <section class="panel" id="gaming" style="margin-top:15px">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reaction Rush | COVER WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e0b;color:#f0f3ef;
+ font-family:Arial,sans-serif;padding:25px;
+}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:15px 0 30px;border-bottom:1px solid #29372e;
+}
+.logo{font-weight:bold;letter-spacing:2px}
+.logo span{color:#e69da9}
+button{cursor:pointer;font-weight:bold;border:0;border-radius:12px;padding:15px 22px}
+#start{background:#a53e4d;color:white}
+.game{
+ max-width:1100px;margin:30px auto;background:#101b14;
+ border:1px solid #304337;border-radius:20px;padding:28px;
+}
+.small{color:#a7baaa;letter-spacing:3px;font-size:12px;font-weight:bold}
+h1{margin:12px 0}
+p{color:#a5b1a8;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}
+.stat{background:#09130e;border:1px solid #304337;border-radius:13px;padding:20px}
+.stat b{display:block;color:#e5d5a4;font-size:25px;margin-top:12px}
+#arena{
+ height:230px;border:2px solid #536557;border-radius:18px;
+ display:flex;align-items:center;justify-content:center;
+ background:#a5323e;font-size:32px;font-weight:bold;
+ cursor:pointer;user-select:none;text-align:center;
+ transition:background .15s;
+}
+#arena.green{background:#16854c}
+#arena.wait{background:#a5323e}
+#message{margin-top:18px;font-size:17px}
+footer{text-align:center;color:#718078;margin-top:35px}
+@media(max-width:600px){
+ body{padding:12px}.game{padding:17px}
+ .stats{grid-template-columns:1fr}
+ #arena{height:190px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><span>●</span> COVER WORLD</div>
+ <div>GAMES ⚡</div>
+</header>
+<main class="game">
+ <div class="small">TIMING CHALLENGE · SOLO</div>
+ <h1>Reaction Rush</h1>
+ <p>Press Start, wait through the red signal, then click the large game area the instant it turns green. Clicking too early resets the round.</p>
+
+ <div class="stats">
+  <div class="stat">Last reaction<b id="last">—</b></div>
+  <div class="stat">Personal best<b id="best">—</b></div>
+  <div class="stat">Goal<b>Under 250 ms</b></div>
+ </div>
+
+ <div id="arena" class="wait">PRESS START TO PLAY</div>
+ <div id="message">Ready? Test your reaction speed!</div>
+ <div style="text-align:right;margin-top:20px">
+  <button id="start">Start round</button>
+ </div>
+</main>
+<footer>COVER WORLD · PLAY · CHAT · COMPETE</footer>
+
+<script>
+const arena=document.getElementById("arena");
+const start=document.getElementById("start");
+const message=document.getElementById("message");
+const last=document.getElementById("last");
+const best=document.getElementById("best");
+
+let state="idle",timer=null,greenTime=0;
+let personalBest=Number(localStorage.getItem("cwBest"))||0;
+
+function showBest(){
+ best.textContent=personalBest?personalBest+" ms":"—";
+}
+showBest();
+
+function begin(){
+ clearTimeout(timer);
+ state="waiting";
+ arena.className="wait";
+ arena.textContent="WAIT FOR GREEN...";
+ message.textContent="Don't click yet!";
+ start.disabled=true;
+ start.style.opacity=".5";
+
+ const delay=2000+Math.random()*4000;
+ timer=setTimeout(()=>{
+  state="green";
+  greenTime=performance.now();
+  arena.className="green";
+  arena.textContent="CLICK NOW!";
+  message.textContent="GO GO GO!";
+ },delay);
+}
+
+function clickArena(){
+ if(state==="idle")return;
+ if(state==="waiting"){
+  clearTimeout(timer);
+  state="idle";
+  arena.className="wait";
+  arena.textContent="TOO EARLY!";
+  message.textContent="You clicked too soon. Try again!";
+  start.disabled=false;
+  start.style.opacity="1";
+ }else if(state==="green"){
+  const score=Math.round(performance.now()-greenTime);
+  state="idle";
+  arena.className="";
+  arena.style.background="#1d2d23";
+  arena.textContent=score+" ms";
+  last.textContent=score+" ms";
+  message.textContent="Round complete! Try again to improve your time.";
+  if(!personalBest||score<personalBest){
+   personalBest=score;
+   localStorage.setItem("cwBest",personalBest);
+   message.textContent="NEW PERSONAL BEST! 🏆";
+  }
+  showBest();
+  start.disabled=false;
+  start.style.opacity="1";
+ }
+}
+
+start.addEventListener("click",begin);
+arena.addEventListener("click",clickArena);
+</script>
+</body>
+</html>
     <h3>🎮 GAMING ZONE</h3>
     <p>Welcome to the gaming section.</p>
     <p>Fortnite • Gaming • More coming soon</p>
